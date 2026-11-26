@@ -1,0 +1,118 @@
+openapi: 3.1.0
+info:
+  title: Valhalla Routing Engine API
+  version: v1.0
+servers:
+  - url: https://valhalla.example.com/v1
+paths:
+  /route:
+    post:
+      summary: Compute a route
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RouteRequest'
+      responses:
+        '200':
+          description: Successful route computation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RouteResponse'
+  /locate:
+    post:
+      summary: Search for places
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LocateRequest'
+      responses:
+        '200':
+          description: Search results
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LocateResponse'
+  /sources_to_targets:
+    post:
+      summary: Resolve sources to target nodes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SourcesToTargetsRequest'
+      responses:
+        '200':
+          description: Node‑pair results
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SourcesToTargetsResponse'
+  /isochrone:
+    post:
+      summary: Generate isochrone polygons
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IsochroneRequest'
+      responses:
+        '200':
+          description: Polygon collections
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IsochroneResponse'
+
+components:
+  schemas:
+    RouteRequest:
+      type: object
+      properties:
+        profile:
+          type: string
+          enum: [auto, truck, transit, bicycle, foot]
+        origins:
+          type: array
+          items:
+            type: object
+            properties:
+              lat:
+                type: number
+              lon:
+                type: number
+        destinations:
+          type: array
+          items:
+            $ref: '#/components/schemas/Waypoint'
+        flags:
+          $ref: '#/components/schemas/RouteFlags'
+    Waypoint:
+      type: object
+      properties:
+        lat:
+          type: number
+        lon:
+          type: number
+    RouteFlags:
+      type: object
+      properties:
+        return_polyline:
+          type: boolean
+        return_instructions:
+          type: boolean
+    RouteResponse:
+      type: object
+      properties:
+        code:
+          type: string
+        routes:
+          type: array
+          items:
+            $ref: '#/components/schemas/Route'
